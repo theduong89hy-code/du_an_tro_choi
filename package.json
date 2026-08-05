@@ -1,0 +1,21 @@
+{
+  "name": "du_an_tro_choi",
+  "version": "1.0.0",
+  "description": "Nền tảng Trò chơi Giáo dục Tương tác Tiểu học - Bộ sách Kết nối tri thức",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node backend/server.js"
+  },
+  "keywords": [
+    "education",
+    "game",
+    "primary-school",
+    "ket-noi-tri-thuc"
+  ],
+  "author": "theduong89hy-code",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
