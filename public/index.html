@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hành Trình Tri Thức - Website Trò Chơi Giáo Dục Tương Tác Tiểu Học (Kết Nối Tri Thức)</title>
+    <meta name="description" content="Nền tảng trò chơi tương tác các môn Toán, Tiếng Việt, Đạo đức, Tự nhiên & Xã hội, Công nghệ cấp Tiểu học (Lớp 1 - 5) bộ sách Kết nối tri thức.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Tailwind CSS (via CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            blue: '#4F46E5',
+                            pink: '#E11D48',
+                            green: '#059669',
+                            yellow: '#D97706',
+                            cyan: '#0284C7',
+                            purple: '#9333EA'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Nunito', 'sans-serif'],
+                        heading: ['Outfit', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: #F8FAFC;
+            color: #1E293B;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+        }
+
+        .gradient-banner {
+            background: linear-gradient(135deg, #3B82F6 0%, #4F46E5 50%, #7C3AED 100%);
+        }
+
+        .grade-pill {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .grade-pill.active {
+            background: #4F46E5;
+            color: white;
+            box-shadow: 0 4px 14px 0 rgba(79, 70, 229, 0.39);
+            transform: translateY(-2px);
+        }
+
+        .subject-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .subject-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+        }
+
+        .bubble-btn {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .bubble-btn:hover {
+            transform: scale(1.04);
+        }
+
+        .bubble-btn:active {
+            transform: scale(0.96);
+        }
+
+        @keyframes bounce-subtle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        .animate-bounce-subtle {
+            animation: bounce-subtle 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 15px rgba(79, 70, 229, 0.3); }
+            50% { box-shadow: 0 0 30px rgba(79, 70, 229, 0.6); }
+        }
+
+        .pulse-glow {
+            animation: pulse-glow 2s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- HEADER / NAVIGATION BAR -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <!-- LOGO & BRAND -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('home')">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-400 via-orange-500 to-indigo-600 flex items-center justify-center text-white text-2xl font-black shadow-lg shadow-orange-500/30">
+                    🎓
+                </div>
+                <div>
+                    <h1 class="font-heading font-extrabold text-xl sm:text-2xl text-slate-900 tracking-tight flex items-center gap-2">
+                        TRI THỨC NHỎ <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 border border-indigo-200">SGK Kết nối</span>
+                    </h1>
+                    <p class="text-xs text-slate-500 font-semibold">Trò chơi Tương tác Tiểu học Lớp 1 - 5</p>
+                </div>
+            </div>
+
+            <!-- NAVIGATION TABS -->
+            <nav class="hidden md:flex items-center gap-2">
+                <button onclick="switchView('home')" id="nav-home" class="px-4 py-2 rounded-xl text-sm font-bold text-indigo-600 bg-indigo-50 transition">
+                    🏠 Trang chủ
+                </button>
+                <button onclick="switchView('arena')" id="nav-arena" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+                    🎮 Sân trường Game
+                </button>
+                <button onclick="switchView('leaderboard')" id="nav-leaderboard" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+                    🏆 Vĩnh Danh
+                </button>
+                <button onclick="switchView('teacher')" id="nav-teacher" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+                    📊 Báo cáo Giáo viên
+                </button>
+            </nav>
+
+            <!-- USER STATS & BADGES -->
+            <div class="flex items-center gap-3">
+                <!-- Streak counter -->
+                <div class="flex items-center gap-1.5 bg-amber-50 text-amber-700 border border-amber-200/80 px-3 py-1.5 rounded-xl font-bold text-sm shadow-sm" title="Chuỗi ngày học liên tục">
+                    <span>🔥</span>
+                    <span id="user-streak-display">5 Ngày</span>
+                </div>
+                <!-- XP score -->
+                <div class="flex items-center gap-1.5 bg-indigo-50 text-indigo-700 border border-indigo-200/80 px-3 py-1.5 rounded-xl font-bold text-sm shadow-sm" title="Tổng điểm kinh nghiệm XP">
+                    <span>⭐</span>
+                    <span id="user-xp-display">450 XP</span>
+                </div>
+                <!-- Profile Avatar -->
+                <div class="flex items-center gap-2 pl-2 border-l border-slate-200">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-600 flex items-center justify-center text-white text-lg font-bold shadow-md cursor-pointer">
+                        🐰
+                    </div>
+                    <div class="hidden lg:block text-left">
+                        <div class="text-xs font-extrabold text-slate-800">Trần Minh Anh</div>
+                        <div class="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.2 rounded inline-block">Học sinh Lớp 3A</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- VIEW 1: HOME VIEW -->
+        <section id="view-home" class="space-y-8">
+            <!-- HERO BANNER -->
+            <div class="relative overflow-hidden rounded-3xl gradient-banner p-6 sm:p-10 text-white shadow-xl">
+                <div class="relative z-10 max-w-2xl space-y-4">
+                    <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold text-amber-200 border border-white/30">
+                        <span>✨ Bộ sách Giáo khoa Kết nối tri thức với cuộc sống</span>
+                    </div>
+                    <h2 class="font-heading text-2xl sm:text-4xl font-black tracking-tight leading-tight">
+                        Học Mà Chơi, Chơi Mà Học Cùng Hàng Trăm Trò Chơi Tương Tác! 🚀
+                    </h2>
+                    <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+                        Chinh phục các bài học Toán, Tiếng Việt, Đạo đức, Tự nhiên & Xã hội, Công nghệ Lớp 1 - 5. Tích lũy điểm ⭐ XP, mở khóa Huy hiệu và leo top Bảng vàng trường học!
+                    </p>
+                    <div class="flex flex-wrap items-center gap-3 pt-2">
+                        <button onclick="quickPlay()" class="px-6 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-sm sm:text-base shadow-lg shadow-amber-400/30 hover:scale-105 active:scale-95 transition flex items-center gap-2">
+                            ⚡ Vào Chơi Ngay
+                        </button>
+                        <button onclick="switchView('leaderboard')" class="px-6 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm sm:text-base backdrop-blur-md border border-white/20 transition">
+                            🏆 Xem Bảng Xếp Hạng
+                        </button>
+                    </div>
+                </div>
+                <!-- Decorative Elements -->
+                <div class="absolute -right-10 -bottom-10 opacity-20 text-[180px] pointer-events-none select-none">
+                    🧩
+                </div>
+            </div>
+
+            <!-- GRADE SELECTION BAR -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-heading font-extrabold text-xl text-slate-900 flex items-center gap-2">
+                        <span>🎯</span> Chọn Khối Lớp Học
+                    </h3>
+                    <span class="text-xs font-bold text-slate-500">Bám sát chương trình SGK Lớp 1 - 5</span>
+                </div>
+                <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+                    <button onclick="selectGrade('GRADE_1')" class="grade-pill px-5 py-2.5 rounded-2xl font-extrabold text-sm border border-slate-200 bg-white text-slate-700 shadow-sm" id="btn-grade-1">
+                        🌱 Lớp 1
+                    </button>
+                    <button onclick="selectGrade('GRADE_2')" class="grade-pill px-5 py-2.5 rounded-2xl font-extrabold text-sm border border-slate-200 bg-white text-slate-700 shadow-sm" id="btn-grade-2">
+                        🌿 Lớp 2
+                    </button>
+                    <button onclick="selectGrade('GRADE_3')" class="grade-pill active px-5 py-2.5 rounded-2xl font-extrabold text-sm border border-slate-200 bg-white text-slate-700 shadow-sm" id="btn-grade-3">
+                        ⭐ Lớp 3
+                    </button>
+                    <button onclick="selectGrade('GRADE_4')" class="grade-pill px-5 py-2.5 rounded-2xl font-extrabold text-sm border border-slate-200 bg-white text-slate-700 shadow-sm" id="btn-grade-4">
+                        🚀 Lớp 4
+                    </button>
+                    <button onclick="selectGrade('GRADE_5')" class="grade-pill px-5 py-2.5 rounded-2xl font-extrabold text-sm border border-slate-200 bg-white text-slate-700 shadow-sm" id="btn-grade-5">
+                        👑 Lớp 5
+                    </button>
+                </div>
+            </div>
+
+            <!-- SUBJECTS GRID -->
+            <div class="space-y-4">
+                <h3 class="font-heading font-extrabold text-xl text-slate-900 flex items-center gap-2">
+                    <span>📚</span> Chọn Môn Học Tương Tác
+                </h3>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="subjects-container">
+                    <!-- Dynamic rendering via JS -->
+                </div>
+            </div>
+
+            <!-- LESSONS LIST FOR CURRENT SELECTION -->
+            <div class="space-y-4 pt-4 border-t border-slate-200">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="font-heading font-extrabold text-xl text-slate-900 flex items-center gap-2" id="lessons-heading">
+                            <span>🎮</span> Danh Sách Trò Chơi Theo Bài Học
+                        </h3>
+                        <p class="text-xs text-slate-500 font-semibold" id="lessons-subheading">Đang chọn: Lớp 3 - Môn Toán Học</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="lessons-container">
+                    <!-- Dynamic rendering via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: GAME ARENA MODAL / VIEW -->
+        <section id="view-arena" class="hidden space-y-6">
+            <!-- GAME HEADER -->
+            <div class="glass-card rounded-3xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 border border-indigo-100">
+                <div class="flex items-center gap-4">
+                    <button onclick="switchView('home')" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold flex items-center justify-center transition">
+                        ←
+                    </button>
+                    <div>
+                        <h3 class="font-heading font-extrabold text-xl text-slate-900" id="arena-game-title">
+                            Trò 1 - Ôn Tập Số Tự Nhiên & Phép Tính
+                        </h3>
+                        <div class="flex items-center gap-2 text-xs font-bold text-slate-500 mt-0.5">
+                            <span class="bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full" id="arena-subject-tag">Toán Học</span>
+                            <span>•</span>
+                            <span id="arena-grade-tag">SGK Kết nối tri thức Lớp 3</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GAME METRICS -->
+                <div class="flex items-center gap-4 bg-slate-50 p-2.5 rounded-2xl border border-slate-200">
+                    <div class="text-center px-3">
+                        <div class="text-[10px] font-extrabold text-slate-400 uppercase">Thời Gian</div>
+                        <div class="font-heading font-extrabold text-lg text-indigo-600" id="game-timer">02:30</div>
+                    </div>
+                    <div class="h-8 w-px bg-slate-200"></div>
+                    <div class="text-center px-3">
+                        <div class="text-[10px] font-extrabold text-slate-400 uppercase">Điểm Số</div>
+                        <div class="font-heading font-extrabold text-lg text-amber-500" id="game-score">0 XP</div>
+                    </div>
+                    <div class="h-8 w-px bg-slate-200"></div>
+                    <div class="text-center px-3">
+                        <div class="text-[10px] font-extrabold text-slate-400 uppercase">Câu Hỏi</div>
+                        <div class="font-heading font-extrabold text-lg text-emerald-600" id="game-progress">1/5</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GAME INTERACTIVE CANVAS / BOARD -->
+            <div class="glass-card rounded-3xl p-6 sm:p-10 border border-slate-200 min-h-[420px] flex flex-col justify-between relative overflow-hidden" id="game-board">
+                <!-- Question Card -->
+                <div class="space-y-4">
+                    <div class="inline-flex items-center gap-2 bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-1 rounded-full text-xs font-extrabold">
+                        <span>❓ Thử thách câu <span id="current-question-num">1</span></span>
+                    </div>
+                    <h3 class="font-heading font-extrabold text-2xl sm:text-3xl text-slate-900 leading-snug" id="question-text">
+                        Tính giá trị của phép tính: 25 + 47 = ?
+                    </h3>
+                </div>
+
+                <!-- Interactive Options / Game Elements -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-8" id="options-container">
+                    <!-- Dynamic Answer Options -->
+                </div>
+
+                <!-- Explanation Box (Initially Hidden) -->
+                <div id="explanation-box" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-sm font-semibold animate-fade-in">
+                    <div class="font-bold flex items-center gap-1.5 text-amber-800 mb-1">
+                        <span>💡 Giải thích chi tiết từ SGK:</span>
+                    </div>
+                    <p id="explanation-text"></p>
+                </div>
+
+                <!-- Controls Footer -->
+                <div class="flex items-center justify-between border-t border-slate-100 pt-4">
+                    <button onclick="toggleAudio()" id="sound-btn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 flex items-center gap-2">
+                        🔊 Âm thanh: Mở
+                    </button>
+                    <button onclick="nextQuestion()" id="next-btn" class="hidden px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-lg shadow-indigo-600/30 transition flex items-center gap-2">
+                        Câu Tiếp Theo ➔
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: LEADERBOARD VIEW -->
+        <section id="view-leaderboard" class="hidden space-y-6">
+            <div class="text-center space-y-2">
+                <div class="inline-flex items-center gap-2 bg-amber-100 text-amber-800 px-4 py-1 rounded-full text-xs font-extrabold">
+                    🏆 Bảng Vàng Tri Thức Tiểu Học
+                </div>
+                <h2 class="font-heading font-black text-3xl text-slate-900">Vinh Danh Học Sinh Xuất Sắc</h2>
+                <p class="text-sm text-slate-500 font-semibold">Tích lũy điểm ⭐ XP và duy trì chuỗi học tập 🔥 để vinh danh toàn trường</p>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-4xl mx-auto border border-slate-200">
+                <div class="space-y-4" id="leaderboard-list">
+                    <!-- Dynamic rendering -->
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: TEACHER DASHBOARD VIEW -->
+        <section id="view-teacher" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-heading font-extrabold text-2xl text-slate-900">📊 Báo Cáo Phân Tích Lớp Học (Dành Cho Giáo Viên)</h2>
+                    <p class="text-xs text-slate-500 font-semibold">Lớp 3A1 • Chương trình Kết nối tri thức với cuộc sống</p>
+                </div>
+                <div class="flex gap-2">
+                    <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs">● Đang mở kết nối Realtime</span>
+                </div>
+            </div>
+
+            <!-- STATS CARDS -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="glass-card p-5 rounded-2xl border-l-4 border-indigo-500 space-y-1">
+                    <div class="text-xs font-bold text-slate-400">TỔNG SỐ HỌC SINH</div>
+                    <div class="font-heading text-2xl font-black text-slate-800">32 Em</div>
+                    <div class="text-[11px] text-emerald-600 font-bold">28 em hoàn thành bài hôm nay</div>
+                </div>
+                <div class="glass-card p-5 rounded-2xl border-l-4 border-amber-500 space-y-1">
+                    <div class="text-xs font-bold text-slate-400">TỶ LỆ HOÀN THÀNH</div>
+                    <div class="font-heading text-2xl font-black text-slate-800">87.5%</div>
+                    <div class="text-[11px] text-amber-600 font-bold">+5% so với tuần trước</div>
+                </div>
+                <div class="glass-card p-5 rounded-2xl border-l-4 border-rose-500 space-y-1">
+                    <div class="text-xs font-bold text-slate-400">ĐIỂM TRUNG BÌNH TOÁN</div>
+                    <div class="font-heading text-2xl font-black text-slate-800">84.5 / 100</div>
+                    <div class="text-[11px] text-indigo-600 font-bold">Đạt mức Rất Tốt</div>
+                </div>
+                <div class="glass-card p-5 rounded-2xl border-l-4 border-emerald-500 space-y-1">
+                    <div class="text-xs font-bold text-slate-400">TIẾNG VIỆT & ĐẠO ĐỨC</div>
+                    <div class="font-heading text-2xl font-black text-slate-800">90.0 / 100</div>
+                    <div class="text-[11px] text-emerald-600 font-bold">Đạt mức Xuất Sắc</div>
+                </div>
+            </div>
+
+            <!-- TABLE OF SUBJECT PERFORMANCE -->
+            <div class="glass-card rounded-3xl p-6 border border-slate-200 space-y-4">
+                <h3 class="font-heading font-extrabold text-lg text-slate-900">Chi Tiết Năng Lực Học Sinh Theo Môn Học</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-xs font-extrabold text-slate-400 uppercase">
+                                <th class="py-3 px-4">Môn Học</th>
+                                <th class="py-3 px-4">Bài Học Gần Nhất</th>
+                                <th class="py-3 px-4">Điểm TB Lớp</th>
+                                <th class="py-3 px-4">Đánh Giá Năng Lực</th>
+                                <th class="py-3 px-4">Trạng Thái</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm font-bold text-slate-700 divide-y divide-slate-100">
+                            <tr>
+                                <td class="py-3 px-4 flex items-center gap-2"><span>🧮</span> Toán Học</td>
+                                <td class="py-3 px-4">Bài 2: Ôn tập phép tính số tự nhiên</td>
+                                <td class="py-3 px-4 text-indigo-600">84.5 điểm</td>
+                                <td class="py-3 px-4"><span class="bg-indigo-50 text-indigo-700 px-2 py-1 rounded-lg text-xs">Mức Rất Tốt</span></td>
+                                <td class="py-3 px-4 text-emerald-600">✓ Đã đạt chỉ tiêu</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 flex items-center gap-2"><span>📖</span> Tiếng Việt</td>
+                                <td class="py-3 px-4">Bài 1: Ghép từ & Luyện từ và câu</td>
+                                <td class="py-3 px-4 text-rose-600">88.0 điểm</td>
+                                <td class="py-3 px-4"><span class="bg-rose-50 text-rose-700 px-2 py-1 rounded-lg text-xs">Mức Xuất Sắc</span></td>
+                                <td class="py-3 px-4 text-emerald-600">✓ Đã đạt chỉ tiêu</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 flex items-center gap-2"><span>❤️</span> Đạo Đức</td>
+                                <td class="py-3 px-4">Bài 1: Phân loại hành vi đúng / sai</td>
+                                <td class="py-3 px-4 text-emerald-600">92.0 điểm</td>
+                                <td class="py-3 px-4"><span class="bg-emerald-50 text-emerald-700 px-2 py-1 rounded-lg text-xs">Mức Xuất Sắc</span></td>
+                                <td class="py-3 px-4 text-emerald-600">✓ Đã đạt chỉ tiêu</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 flex items-center gap-2"><span>🌿</span> Tự Nhiên & Xã Hội</td>
+                                <td class="py-3 px-4">Bài 1: Khám phá Thế giới Tự nhiên</td>
+                                <td class="py-3 px-4 text-amber-600">79.5 điểm</td>
+                                <td class="py-3 px-4"><span class="bg-amber-50 text-amber-700 px-2 py-1 rounded-lg text-xs">Mức Khá</span></td>
+                                <td class="py-3 px-4 text-amber-600">⚠ Cần rèn luyện thêm</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 flex items-center gap-2"><span>💻</span> Công Nghệ</td>
+                                <td class="py-3 px-4">Bài 1: Ghép hình thiết bị & An toàn điện</td>
+                                <td class="py-3 px-4 text-sky-600">81.0 điểm</td>
+                                <td class="py-3 px-4"><span class="bg-sky-50 text-sky-700 px-2 py-1 rounded-lg text-xs">Mức Tốt</span></td>
+                                <td class="py-3 px-4 text-emerald-600">✓ Đã đạt chỉ tiêu</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-semibold text-slate-500">
+            <div>
+                © 2026 Nền tảng Trò chơi Giáo dục Tương tác Tiểu học • Bám sát Sách giáo khoa Kết nối tri thức với cuộc sống.
+            </div>
+            <div class="flex items-center gap-4">
+                <span>Lớp 1</span> • <span>Lớp 2</span> • <span>Lớp 3</span> • <span>Lớp 4</span> • <span>Lớp 5</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- CLIENT INTERACTIVE ENGINE JAVASCRIPT -->
+    <script>
+        // CLIENT STATE
+        const state = {
+            currentGrade: 'GRADE_3',
+            currentSubject: 'math',
+            currentView: 'home',
+            userXP: 450,
+            userStreak: 5,
+            audioEnabled: true,
+            
+            // Active Game State
+            activeGame: {
+                title: '',
+                subject: '',
+                gameType: 'MATH_BUBBLE',
+                questions: [],
+                currentIndex: 0,
+                score: 0,
+                correctCount: 0,
+                timerSeconds: 180,
+                timerInterval: null
+            }
+        };
+
+        // SUBJECTS DATA
+        const subjectsData = [
+            {
+                id: 'math',
+                name: 'Toán Học',
+                icon: '🧮',
+                badgeColor: '#4F46E5',
+                bgGradient: 'from-indigo-500 to-blue-600',
+                desc: 'Ôn tập số tự nhiên, phép tính (+ - × ÷), phân số, hình học'
+            },
+            {
+                id: 'vietnamese',
+                name: 'Tiếng Việt',
+                icon: '📖',
+                badgeColor: '#E11D48',
+                bgGradient: 'from-rose-500 to-pink-600',
+                desc: 'Ghép từ & câu, chính tả, đọc hiểu, từ đồng nghĩa/trái nghĩa'
+            },
+            {
+                id: 'ethics',
+                name: 'Đạo Đức',
+                icon: '❤️',
+                badgeColor: '#059669',
+                bgGradient: 'from-emerald-500 to-teal-600',
+                desc: 'Phân loại hành vi đúng/sai, ứng xử văn minh, lòng biết ơn'
+            },
+            {
+                id: 'nature_society',
+                name: 'Tự Nhiên & Xã Hội',
+                icon: '🌿',
+                badgeColor: '#D97706',
+                bgGradient: 'from-amber-500 to-orange-600',
+                desc: 'Khám phá loài vật, thực vật, cơ thể người & môi trường'
+            },
+            {
+                id: 'technology',
+                name: 'Công Nghệ & Tin Học',
+                icon: '💻',
+                badgeColor: '#0284C7',
+                bgGradient: 'from-sky-500 to-cyan-600',
+                desc: 'Ghép hình thiết bị, đồ dùng gia đình & an toàn công nghệ'
+            }
+        ];
+
+        // GAME QUESTION BANK (CLIENT-SIDE BACKEND SYNC)
+        const questionBank = {
+            MATH_BUBBLE: [
+                {
+                    text: 'Tính giá trị của phép tính: 25 + 47 = ?',
+                    options: ['62', '72', '74', '82'],
+                    correct: '72',
+                    explanation: '25 + 47: Lấy 5 cộng 7 bằng 12 (viết 2 nhớ 1); 2 cộng 4 bằng 6 thêm 1 bằng 7. Kết quả = 72.'
+                },
+                {
+                    text: 'Tìm x biết: x × 6 = 54',
+                    options: ['7', '8', '9', '6'],
+                    correct: '9',
+                    explanation: 'Muốn tìm thừa số x chưa biết, ta lấy tích chia cho thừa số đã biết: 54 : 6 = 9.'
+                },
+                {
+                    text: 'Rút gọn phân số 12/16 về phân số tối giản:',
+                    options: ['3/4', '6/8', '2/3', '4/5'],
+                    correct: '3/4',
+                    explanation: 'Chia cả tử số và mẫu số cho 4: (12 : 4) / (16 : 4) = 3/4.'
+                },
+                {
+                    text: 'Số liền sau của số 9999 là:',
+                    options: ['9998', '10000', '10001', '9900'],
+                    correct: '10000',
+                    explanation: 'Số liền sau bằng số đã cho cộng thêm 1 đơn vị: 9999 + 1 = 10000.'
+                },
+                {
+                    text: 'Một hình vuông có cạnh 8 cm. Chu vi hình vuông đó là:',
+                    options: ['16 cm', '24 cm', '32 cm', '64 cm'],
+                    correct: '32 cm',
+                    explanation: 'Chu vi hình vuông = Cạnh × 4 = 8 × 4 = 32 cm.'
+                }
+            ],
+            WORD_MATCHING: [
+                {
+                    text: 'Từ nào dưới đây ĐỒNG NGHĨA với từ "Chăm chỉ"?',
+                    options: ['Lười biếng', 'Cần cù', 'Dũng cảm', 'Trung thực'],
+                    correct: 'Cần cù',
+                    explanation: '"Cần cù" và "Chăm chỉ" cùng mang nghĩa chịu khó làm việc, học tập.'
+                },
+                {
+                    text: 'Chọn từ viết ĐÚNG chính tả Tiếng Việt trong các từ sau:',
+                    options: ['Siêng năng', 'Xinh xắn', 'Sôn xao', 'Xao xuyến'],
+                    correct: 'Siêng năng',
+                    explanation: '"Siêng năng" chỉ sự chăm chỉ. Viết đúng: Xôn xao, Xao xuyến.'
+                },
+                {
+                    text: 'Điền từ còn thiếu: "Công cha như núi ..... nương"',
+                    options: ['Thái Sơn', 'Hồng Lĩnh', 'Ngọc Linh', 'Bạch Mã'],
+                    correct: 'Thái Sơn',
+                    explanation: 'Câu ca dao: "Công cha như núi Thái Sơn, Nghĩa mẹ như nước trong nguồn chảy ra".'
+                }
+            ],
+            ETHICS_SORTER: [
+                {
+                    text: 'Khi thấy bạn bị ngã trên sân trường, em nên làm gì?',
+                    options: [
+                        'Chạy đến nâng bạn dậy và hỏi thăm',
+                        'Bỏ đi chỗ khác coi như không thấy',
+                        'Cười chê bạn trước mặt mọi người',
+                        'Đứng nhìn mà không giúp'
+                    ],
+                    correct: 'Chạy đến nâng bạn dậy và hỏi thăm',
+                    explanation: 'Giúp đỡ bạn bè khi gặp khó khăn là biểu hiện của tình bạn đẹp và lòng nhân ái.'
+                },
+                {
+                    text: 'Hành vi nào dưới đây thể hiện sự LỊCH SỰ KHI GIAO TIẾP?',
+                    options: [
+                        'Nói tranh lượt khi người khác đang nói',
+                        'Lắng nghe và dùng lời nói nhẹ nhàng, dạ thưa',
+                        'Nói khoác tay khi thưa chuyện với thầy cô',
+                        'Nói trống không với người lớn tuổi'
+                    ],
+                    correct: 'Lắng nghe và dùng lời nói nhẹ nhàng, dạ thưa',
+                    explanation: 'Lắng nghe và lễ phép thưa gửi thể hiện nếp sống văn minh của học sinh.'
+                }
+            ],
+            QUIZ_EXPLORER: [
+                {
+                    text: 'Cơ quan nào trong cơ thể có chức năng co bóp bơm máu đi nuôi cơ thể?',
+                    options: ['Lá phổi', 'Trái tim', 'Dạ dày', 'Bộ não'],
+                    correct: 'Trái tim',
+                    explanation: 'Trái tim hoạt động liên tục để bơm máu chứa oxy và dưỡng chất đi nuôi cơ thể.'
+                },
+                {
+                    text: 'Thực vật cần những yếu tố nào để quang hợp và phát triển xanh tốt?',
+                    options: [
+                        'Ánh sáng mặt trời, nước, không khí và đất',
+                        'Chỉ cần nước ngọt',
+                        'Chỉ cần bóng tối',
+                        'Không cần không khí'
+                    ],
+                    correct: 'Ánh sáng mặt trời, nước, không khí và đất',
+                    explanation: 'Cây xanh cần có đủ ánh sáng, nước, chất dinh dưỡng trong đất và CO2 để quang hợp.'
+                }
+            ],
+            TECH_PUZZLE: [
+                {
+                    text: 'Khi tay đang bị ướt nước, em KHÔNG NÊN làm điều nào sau đây?',
+                    options: [
+                        'Chạm vào ổ cắm điện hoặc phích cắm điện',
+                        'Lau tay bằng khăn khô',
+                        'Tắt quạt bằng điều khiển từ xa',
+                        'Đọc sách học tập'
+                    ],
+                    correct: 'Chạm vào ổ cắm điện hoặc phích cắm điện',
+                    explanation: 'Nước dẫn điện rất tốt! Chạm vào ổ cắm khi tay ướt vô cùng nguy hiểm.'
+                },
+                {
+                    text: 'Bộ phận nào của máy tính giúp em di chuyển con trỏ trên màn hình?',
+                    options: ['Bàn phím (Keyboard)', 'Chuột máy tính (Mouse)', 'Màn hình (Monitor)', 'Thân máy (CPU)'],
+                    correct: 'Chuột máy tính (Mouse)',
+                    explanation: 'Chuột máy tính giúp học sinh điều khiển con trỏ click chơi game và mở bài học.'
+                }
+            ]
+        };
+
+        // SOUND SYNTHESIZER (WEB AUDIO API - Zero external dependencies)
+        function playSound(type) {
+            if (!state.audioEnabled) return;
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                if (type === 'correct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
+                    osc.frequency.exponentialRampToValueAtTime(659.25, ctx.currentTime + 0.1); // E5
+                    osc.frequency.exponentialRampToValueAtTime(783.99, ctx.currentTime + 0.2); // G5
+                    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.35);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, ctx.currentTime); // A3
+                    osc.frequency.exponentialRampToValueAtTime(164.81, ctx.currentTime + 0.2); // E3
+                    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.3);
+                } else if (type === 'victory') {
+                    // Confetti sound
+                    confetti({
+                        particleCount: 100,
+                        spread: 70,
+                        origin: { y: 0.6 }
+                    });
+                }
+            } catch (e) {
+                console.log('Audio init skipped', e);
+            }
+        }
+
+        function toggleAudio() {
+            state.audioEnabled = !state.audioEnabled;
+            document.getElementById('sound-btn').innerText = state.audioEnabled ? '🔊 Âm thanh: Mở' : '🔇 Âm thanh: Tắt';
+        }
+
+        // NAVIGATION LOGIC
+        function switchView(viewName) {
+            state.currentView = viewName;
+            ['home', 'arena', 'leaderboard', 'teacher'].forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                const nav = document.getElementById(`nav-${v}`);
+                if (el) el.classList.toggle('hidden', v !== viewName);
+                if (nav) {
+                    if (v === viewName) {
+                        nav.className = 'px-4 py-2 rounded-xl text-sm font-bold text-indigo-600 bg-indigo-50 transition';
+                    } else {
+                        nav.className = 'px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition';
+                    }
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // GRADE SELECTION
+        function selectGrade(gradeId) {
+            state.currentGrade = gradeId;
+            const grades = ['GRADE_1', 'GRADE_2', 'GRADE_3', 'GRADE_4', 'GRADE_5'];
+            grades.forEach((g, idx) => {
+                const btn = document.getElementById(`btn-grade-${idx + 1}`);
+                if (btn) {
+                    if (g === gradeId) {
+                        btn.className = 'grade-pill active px-5 py-2.5 rounded-2xl font-extrabold text-sm border border-slate-200 bg-white text-slate-700 shadow-sm';
+                    } else {
+                        btn.className = 'grade-pill px-5 py-2.5 rounded-2xl font-extrabold text-sm border border-slate-200 bg-white text-slate-700 shadow-sm';
+                    }
+                }
+            });
+            renderLessons();
+        }
+
+        // SUBJECT SELECTION
+        function selectSubject(subjId) {
+            state.currentSubject = subjId;
+            renderLessons();
+        }
+
+        // RENDER SUBJECTS CARDS
+        function renderSubjects() {
+            const container = document.getElementById('subjects-container');
+            container.innerHTML = subjectsData.map(subj => `
+                <div onclick="selectSubject('${subj.id}')" class="subject-card glass-card p-6 rounded-3xl cursor-pointer relative overflow-hidden group border border-slate-200">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${subj.bgGradient} flex items-center justify-center text-white text-3xl shadow-lg group-hover:scale-110 transition">
+                            ${subj.icon}
+                        </div>
+                        <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-slate-100 text-slate-700">SGK Kết nối</span>
+                    </div>
+                    <h4 class="font-heading font-extrabold text-xl text-slate-900 mb-1 group-hover:text-indigo-600 transition">
+                        ${subj.name}
+                    </h4>
+                    <p class="text-xs text-slate-500 font-semibold leading-relaxed mb-4">
+                        ${subj.desc}
+                    </p>
+                    <div class="flex items-center justify-between text-xs font-bold text-indigo-600">
+                        <span>Chơi trò chơi ➔</span>
+                        <span>Khối ${state.currentGrade.replace('GRADE_', 'Lớp ')}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // RENDER LESSONS AND GAMES
+        function renderLessons() {
+            const container = document.getElementById('lessons-container');
+            const subjObj = subjectsData.find(s => s.id === state.currentSubject) || subjectsData[0];
+            const gradeName = state.currentGrade.replace('GRADE_', 'Lớp ');
+
+            document.getElementById('lessons-subheading').innerText = `Đang chọn: ${gradeName} • Môn ${subjObj.name}`;
+
+            const lessonList = [
+                {
+                    num: 1,
+                    title: `Bài 1: Ôn tập ${subjObj.id === 'math' ? 'Số tự nhiên & Phép tính' : subjObj.id === 'vietnamese' ? 'Ghép từ & Đọc hiểu' : subjObj.id === 'ethics' ? 'Hành vi Đạo đức đúng/sai' : subjObj.id === 'nature_society' ? 'Thế giới Tự nhiên quanh em' : 'Ghép hình thiết bị công nghệ'}`,
+                    gameType: subjObj.id === 'math' ? 'MATH_BUBBLE' : subjObj.id === 'vietnamese' ? 'WORD_MATCHING' : subjObj.id === 'ethics' ? 'ETHICS_SORTER' : subjObj.id === 'nature_society' ? 'QUIZ_EXPLORER' : 'TECH_PUZZLE',
+                    questionsCount: 5,
+                    xp: 50
+                },
+                {
+                    num: 2,
+                    title: `Bài 2: ${subjObj.id === 'math' ? 'Ôn tập Phép nhân & Phép chia' : subjObj.id === 'vietnamese' ? 'Luyện từ và câu: Từ chỉ sự vật' : subjObj.id === 'ethics' ? 'Kính trọng thầy cô, giúp bạn' : subjObj.id === 'nature_society' ? 'Thực vật và Động vật quanh ta' : 'An toàn khi sử dụng đồ điện'}`,
+                    gameType: subjObj.id === 'math' ? 'MATH_BUBBLE' : subjObj.id === 'vietnamese' ? 'WORD_MATCHING' : subjObj.id === 'ethics' ? 'ETHICS_SORTER' : subjObj.id === 'nature_society' ? 'QUIZ_EXPLORER' : 'TECH_PUZZLE',
+                    questionsCount: 4,
+                    xp: 60
+                },
+                {
+                    num: 3,
+                    title: `Bài 3: ${subjObj.id === 'math' ? 'Ôn tập Phân số & Phép tính' : subjObj.id === 'vietnamese' ? 'Điền từ vào chỗ trống' : subjObj.id === 'ethics' ? 'Ứng xử nơi công cộng' : subjObj.id === 'nature_society' ? 'Cơ thể người & Thói quen tốt' : 'Nhận biết bộ phận máy tính'}`,
+                    gameType: subjObj.id === 'math' ? 'MATH_BUBBLE' : subjObj.id === 'vietnamese' ? 'WORD_MATCHING' : subjObj.id === 'ethics' ? 'ETHICS_SORTER' : subjObj.id === 'nature_society' ? 'QUIZ_EXPLORER' : 'TECH_PUZZLE',
+                    questionsCount: 5,
+                    xp: 75
+                }
+            ];
+
+            container.innerHTML = lessonList.map(l => `
+                <div class="glass-card p-6 rounded-3xl border border-slate-200 flex flex-col justify-between space-y-4">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between text-xs font-bold">
+                            <span class="bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded-full">Trò chơi bài ${l.num}</span>
+                            <span class="text-amber-600 flex items-center gap-1">⭐ +${l.xp} XP</span>
+                        </div>
+                        <h4 class="font-heading font-extrabold text-lg text-slate-900">
+                            ${l.title}
+                        </h4>
+                        <p class="text-xs text-slate-500 font-semibold">
+                            Bao gồm ${l.questionsCount} câu hỏi tương tác chấm điểm tự động.
+                        </p>
+                    </div>
+                    <button onclick="launchGame('${l.title}', '${subjObj.name}', '${l.gameType}')" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2 bubble-btn">
+                        🎮 Bắt Đầu Chơi Ngay
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // LAUNCH GAME ENGINE
+        function launchGame(title, subject, gameType) {
+            const questions = questionBank[gameType] || questionBank['MATH_BUBBLE'];
+            state.activeGame = {
+                title,
+                subject,
+                gameType,
+                questions,
+                currentIndex: 0,
+                score: 0,
+                correctCount: 0,
+                timerSeconds: 180,
+                timerInterval: null
+            };
+
+            document.getElementById('arena-game-title').innerText = title;
+            document.getElementById('arena-subject-tag').innerText = subject;
+            document.getElementById('arena-grade-tag').innerText = `SGK Kết nối tri thức ${state.currentGrade.replace('GRADE_', 'Lớp ')}`;
+
+            switchView('arena');
+            startGameTimer();
+            renderQuestion();
+        }
+
+        function quickPlay() {
+            launchGame('Trò 1 - Ôn Tập Số Tự Nhiên & Phép Tính', 'Toán Học', 'MATH_BUBBLE');
+        }
+
+        // TIMER LOGIC
+        function startGameTimer() {
+            if (state.activeGame.timerInterval) clearInterval(state.activeGame.timerInterval);
+            state.activeGame.timerInterval = setInterval(() => {
+                state.activeGame.timerSeconds--;
+                const mins = String(Math.floor(state.activeGame.timerSeconds / 60)).padStart(2, '0');
+                const secs = String(state.activeGame.timerSeconds % 60).padStart(2, '0');
+                document.getElementById('game-timer').innerText = `${mins}:${secs}`;
+
+                if (state.activeGame.timerSeconds <= 0) {
+                    clearInterval(state.activeGame.timerInterval);
+                    finishGame();
+                }
+            }, 1000);
+        }
+
+        // RENDER QUESTION CARD
+        function renderQuestion() {
+            const q = state.activeGame.questions[state.activeGame.currentIndex];
+            document.getElementById('current-question-num').innerText = state.activeGame.currentIndex + 1;
+            document.getElementById('game-progress').innerText = `${state.activeGame.currentIndex + 1}/${state.activeGame.questions.length}`;
+            document.getElementById('question-text').innerText = q.text;
+
+            document.getElementById('explanation-box').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = q.options.map((opt, idx) => `
+                <button onclick="checkAnswer('${opt.replace(/'/g, "\\'")}', this)" class="option-btn bubble-btn p-5 rounded-2xl bg-slate-50 hover:bg-indigo-50 border-2 border-slate-200 hover:border-indigo-400 text-left font-heading font-extrabold text-lg text-slate-800 transition flex items-center justify-between group shadow-sm">
+                    <span class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-xl bg-white border border-slate-300 group-hover:border-indigo-500 group-hover:bg-indigo-600 group-hover:text-white flex items-center justify-center text-sm font-black transition">
+                            ${String.fromCharCode(65 + idx)}
+                        </span>
+                        ${opt}
+                    </span>
+                    <span class="status-icon text-xl opacity-0">✓</span>
+                </button>
+            `).join('');
+        }
+
+        // CHECK ANSWER
+        function checkAnswer(selectedOpt, btnEl) {
+            const q = state.activeGame.questions[state.activeGame.currentIndex];
+            const allBtns = document.querySelectorAll('.option-btn');
+            allBtns.forEach(b => b.disabled = true);
+
+            if (selectedOpt === q.correct) {
+                btnEl.classList.remove('bg-slate-50', 'border-slate-200');
+                btnEl.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-900');
+                btnEl.querySelector('.status-icon').innerText = '✓';
+                btnEl.querySelector('.status-icon').classList.remove('opacity-0');
+                btnEl.querySelector('.status-icon').classList.add('text-emerald-600');
+
+                state.activeGame.score += 20;
+                state.activeGame.correctCount++;
+                document.getElementById('game-score').innerText = `${state.activeGame.score} XP`;
+
+                playSound('correct');
+            } else {
+                btnEl.classList.remove('bg-slate-50', 'border-slate-200');
+                btnEl.classList.add('bg-rose-50', 'border-rose-500', 'text-rose-900');
+                btnEl.querySelector('.status-icon').innerText = '✗';
+                btnEl.querySelector('.status-icon').classList.remove('opacity-0');
+
+                // Highlight correct answer
+                allBtns.forEach(b => {
+                    if (b.innerText.includes(q.correct)) {
+                        b.classList.add('bg-emerald-50', 'border-emerald-500');
+                    }
+                });
+
+                playSound('wrong');
+            }
+
+            // Show explanation
+            document.getElementById('explanation-text').innerText = q.explanation;
+            document.getElementById('explanation-box').classList.remove('hidden');
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        // NEXT QUESTION OR FINISH
+        function nextQuestion() {
+            state.activeGame.currentIndex++;
+            if (state.activeGame.currentIndex < state.activeGame.questions.length) {
+                renderQuestion();
+            } else {
+                finishGame();
+            }
+        }
+
+        // FINISH GAME & CELEBRATE
+        function finishGame() {
+            clearInterval(state.activeGame.timerInterval);
+            state.userXP += state.activeGame.score;
+            document.getElementById('user-xp-display').innerText = `${state.userXP} XP`;
+
+            playSound('victory');
+
+            const board = document.getElementById('game-board');
+            board.innerHTML = `
+                <div class="text-center space-y-6 py-12">
+                    <div class="w-24 h-24 rounded-full bg-gradient-to-tr from-amber-400 to-orange-500 mx-auto flex items-center justify-center text-white text-5xl shadow-xl animate-bounce">
+                        👑
+                    </div>
+                    <div class="space-y-2">
+                        <h3 class="font-heading font-black text-3xl text-slate-900">
+                            HOÀN THÀNH XUẤT SẮC! 🎉
+                        </h3>
+                        <p class="text-sm text-slate-600 font-semibold">
+                            Em đã hoàn thành bài tập SGK Kết nối tri thức với ${state.activeGame.correctCount}/${state.activeGame.questions.length} câu trả lời chính xác.
+                        </p>
+                    </div>
+                    <div class="inline-flex items-center gap-6 bg-slate-50 px-8 py-4 rounded-3xl border border-slate-200">
+                        <div>
+                            <div class="text-xs text-slate-400 font-bold uppercase">Điểm Nhận Được</div>
+                            <div class="font-heading text-3xl font-black text-amber-500">+${state.activeGame.score} XP</div>
+                        </div>
+                        <div class="h-10 w-px bg-slate-200"></div>
+                        <div>
+                            <div class="text-xs text-slate-400 font-bold uppercase">Chuỗi Học Tập</div>
+                            <div class="font-heading text-3xl font-black text-indigo-600">🔥 6 Ngày</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-center gap-4 pt-4">
+                        <button onclick="switchView('home')" class="px-8 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-base shadow-lg transition">
+                            🏠 Trở Về Trang Chủ
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // RENDER LEADERBOARD
+        function renderLeaderboard() {
+            const data = [
+                { rank: '🥇', name: 'Lê Bảo Nam', grade: 'Lớp 5B', xp: 1250, streak: 14, avatar: '🦁' },
+                { rank: '🥈', name: 'Trần Minh Anh (Bạn)', grade: 'Lớp 3A', xp: state.userXP, streak: state.userStreak, avatar: '🐰' },
+                { rank: '🥉', name: 'Phạm Quỳnh Chi', grade: 'Lớp 4C', xp: 890, streak: 11, avatar: '🦊' },
+                { rank: '4', name: 'Nguyễn Đăng Khoa', grade: 'Lớp 2A', xp: 760, streak: 5, avatar: '🐼' },
+                { rank: '5', name: 'Vũ Hoàng Yến', grade: 'Lớp 1D', xp: 620, streak: 4, avatar: '🐱' }
+            ];
+
+            const container = document.getElementById('leaderboard-list');
+            container.innerHTML = data.map(item => `
+                <div class="flex items-center justify-between p-4 rounded-2xl ${item.name.includes('(Bạn)') ? 'bg-indigo-50 border-2 border-indigo-300 shadow-sm' : 'bg-slate-50 border border-slate-200'}">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 text-center font-heading font-black text-xl text-slate-700">${item.rank}</div>
+                        <div class="w-12 h-12 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-2xl shadow-sm">
+                            ${item.avatar}
+                        </div>
+                        <div>
+                            <div class="font-heading font-extrabold text-base text-slate-900">${item.name}</div>
+                            <div class="text-xs font-bold text-slate-500">${item.grade} • SGK Kết nối tri thức</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="text-right">
+                            <div class="font-heading font-black text-lg text-indigo-600">${item.xp} XP</div>
+                            <div class="text-[11px] font-bold text-amber-600">🔥 ${item.streak} Ngày</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // INITIALIZE APP ON LOAD
+        window.addEventListener('DOMContentLoaded', () => {
+            renderSubjects();
+            renderLessons();
+            renderLeaderboard();
+        });
+    </script>
+</body>
+</html>
